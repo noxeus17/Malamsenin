@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151a">
+<title>JEJAK — Kasus 01</title>
+<style>
+:root{--bg:#10151a;--panel:#1b242c;--line:#34434d;--ink:#e9e5d9;--muted:#9da9aa;--gold:#d4b477;--red:#bd6b61}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d11;color:var(--ink);font-family:Georgia,serif}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#202b33;padding:12px 15px;border-radius:8px}
+button:active{transform:scale(.98);background:#35434b}
+#game{height:100dvh;display:flex;flex-direction:column;max-width:1000px;margin:auto;background:#111820;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0c1116;border-bottom:1px solid #28343b;z-index:2}
+.brand{letter-spacing:.22em;font: bold 12px Arial,sans-serif;color:var(--gold)}.chapter{font:11px Arial,sans-serif;color:var(--muted)}
+#scene{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#26343d 0%,#17232b 48%,#11171b 49%,#090d10 100%);touch-action:pan-y}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 10%,#05080bbd 100%);pointer-events:none;z-index:1}
+.room{position:absolute;inset:0;transition:transform .35s ease}
+.wall{position:absolute;left:8%;right:8%;top:9%;height:57%;background:linear-gradient(90deg,#293941,#3b4b50 50%,#27363d);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);border-top:3px solid #566064}
+.floor{position:absolute;bottom:-3%;left:-5%;width:110%;height:43%;background:repeating-linear-gradient(9deg,#171d20 0 24px,#1c2427 25px 27px);clip-path:polygon(13% 0,87% 0,100% 100%,0 100%)}
+.door{position:absolute;left:39%;top:17%;width:22%;height:48%;background:linear-gradient(90deg,#30231d,#614638 50%,#34251e);border:7px solid #201b18;box-shadow:inset 0 0 0 2px #8b6a4d;z-index:0}
+.door:after{content:"";position:absolute;right:13%;top:53%;width:8px;height:8px;border-radius:50%;background:#c5a15c}
+.window{position:absolute;left:14%;top:21%;width:20%;height:26%;background:linear-gradient(135deg,#536a70,#1c3039);border:8px solid #352c26;box-shadow:inset 0 0 0 2px #a18b68}
+.window:after{content:"";position:absolute;left:48%;height:100%;border-left:3px solid #3a3028}
+.table{position:absolute;right:12%;bottom:30%;width:28%;height:9%;background:#594333;transform:skewY(-4deg);box-shadow:0 12px 0 #2e241e}
+.plant{position:absolute;right:20%;bottom:38%;font-size:clamp(35px,8vw,66px);filter:drop-shadow(0 5px 2px #111)}
+.mat{position:absolute;left:36%;bottom:14%;width:28%;height:9%;background:repeating-linear-gradient(90deg,#68533e 0 8px,#493a2d 9px 12px);transform:perspective(100px) rotateX(8deg);border:2px solid #8c7354}
+.scene-label{position:absolute;z-index:2;left:14px;top:12px;font:11px Arial,sans-serif;letter-spacing:.12em;color:#d1c8b3;text-shadow:0 2px 4px #000}
+#look{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+#look button{background:#111a20c9;min-width:74px;font:11px Arial,sans-serif;letter-spacing:.08em}
+#look button.active{border-color:var(--gold);color:var(--gold)}
+.hotspot{position:absolute;z-index:2;border:1px dashed #d7c08a88;background:#d7c08a12;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;font-size:20px;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #d7c08a0c}}
+#hint{position:absolute;z-index:3;bottom:65px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 12px;background:#080d11d9;border:1px solid #34434d;border-radius:6px;font:12px Arial,sans-serif;color:#d8d0bd;text-align:center}
+.bottom{display:flex;gap:8px;padding:10px;background:#0c1116;border-top:1px solid #28343b;z-index:3}
+.bottom button{flex:1;font:12px Arial,sans-serif}
+#log{font:12px Arial,sans-serif;color:var(--muted);padding:7px 12px;background:#111820;min-height:31px}
+#overlay{position:absolute;inset:0;background:#05090deF;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}
+.sheet{width:min(560px,100%);max-height:88%;overflow:auto;background:#182229;border:1px solid #52616a;border-radius:12px;padding:20px;box-shadow:0 20px 70px #000}
+.sheet h2{font-weight:normal;color:var(--gold);margin:0 0 12px}.sheet p,.sheet li{line-height:1.55;color:#d1d5d1;font-size:14px}.sheet .muted{color:var(--muted);font:11px Arial,sans-serif;letter-spacing:.1em}
+.phone{background:#080d11;border:7px solid #39454b;border-radius:28px;padding:18px 14px;max-width:340px;margin:auto;min-height:420px}
+.phonehead{text-align:center;color:#8da0a5;font:11px Arial,sans-serif;margin-bottom:18px}
+.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.app{aspect-ratio:1;background:#1b2a32;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:11px Arial,sans-serif}
+.app b{font-size:25px;font-weight:normal}.note{background:#e4ddc9;color:#272820;padding:15px;min-height:220px;font:14px/1.6 Georgia,serif;white-space:pre-wrap}
+.choice{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choice button{text-align:left}
+@media(min-width:700px){#game{border-left:1px solid #29343a;border-right:1px solid #29343a}.bottom button{max-width:180px}#look button{min-width:100px}}
+</style>
+</head>
+<body>
+<div id="game">
+ <header class="top"><div class="brand">JEJAK / INVESTIGASI</div><div class="chapter">KASUS 01 · ORANG HILANG</div></header>
+ <main id="scene" aria-label="Tampilan lingkungan permainan">
+  <div class="room" id="room">
+   <div class="wall"></div><div class="window"></div><div class="door"></div><div class="table"></div><div class="plant">🪴</div><div class="floor"></div><div class="mat"></div>
+  </div>
+  <div class="scene-label" id="directionLabel">MENGHADAP: DEPAN</div>
+  <div id="hotspots"></div>
+  <div id="hint">Geser layar atau gunakan tombol kiri / kanan untuk mengamati ruangan.</div>
+  <div id="look"><button data-dir="-1">← KIRI</button><button class="active" data-dir="0">DEPAN</button><button data-dir="1">KANAN →</button></div>
+ </main>
+ <div id="log">Catatan: Adikmu, Naya, belum pulang sejak tiga hari lalu.</div>
+ <nav class="bottom"><button id="inspectBtn">⌕ Periksa sekitar</button><button id="phoneBtn">▣ Buka ponsel</button><button id="journalBtn">▤ Jurnal kasus</button></nav>
+ <div id="overlay"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+(()=>{
+ const $=s=>document.querySelector(s), overlay=$('#overlay'),sheet=$('#sheet');
+ let direction=0,foundMat=false,foundPlant=false,doorUnlocked=false,phonePage='home',audioCtx=null;
+ const log=t=>$('#log').textContent=t;
+ function sound(kind='tap'){
+  try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume();
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+   const now=audioCtx.currentTime;o.type=kind==='clue'?'sine':'triangle';o.frequency.setValueAtTime(kind==='clue'?740:kind==='door'?110:280,now);o.frequency.exponentialRampToValueAtTime(kind==='clue'?1100:kind==='door'?65:180,now+.12);g.gain.setValueAtTime(.055,now);g.gain.exponentialRampToValueAtTime(.001,now+.18);o.start(now);o.stop(now+.19);
+  }catch(e){}
+ }
+ function show(html){sheet.innerHTML=html;overlay.style.display='flex';sound();sheet.querySelectorAll('[data-close]').forEach(b=>b.onclick=close)}
+ function close(){overlay.style.display='none';sound('tap')}
+ function setDirection(d){direction=Math.max(-1,Math.min(1,d));$('#directionLabel').textContent='MENGHADAP: '+(['KIRI','DEPAN','KANAN'][direction+1]);$('#room').style.transform=`translateX(${direction*-7}%) scale(1.04)`;document.querySelectorAll('#look button').forEach(b=>b.classList.toggle('active',+b.dataset.dir===direction));renderHotspots();sound('tap')}
+ function renderHotspots(){
+  const h=$('#hotspots');h.innerHTML='';
+  if(direction===0){
+   if(!foundMat){let b=document.createElement('button');b.className='hotspot';b.textContent='⌕';b.style.left='47%';b.style.bottom='17%';b.title='Keset';b.onclick=()=>inspect('mat');h.append(b)}
+   if(!foundPlant){let b=document.createElement('button');b.className='hotspot';b.textContent='⌕';b.style.right='19%';b.style.bottom='40%';b.title='Pot bunga';b.onclick=()=>inspect('plant');h.append(b)}
+   if(!doorUnlocked){let b=document.createElement('button');b.className='hotspot';b.textContent='⌕';b.style.left='48%';b.style.top='43%';b.title='Pintu';b.onclick=()=>inspect('door');h.append(b)}
+  }
+ }
+ function inspect(what){
+  sound();
+  if(what==='mat'){
+   show(`<div class="muted">OBJEK · KESET</div><h2>Keset di depan pintu</h2><p>Kamu mengangkat sudut keset. Ada sesuatu yang dingin menyentuh jarimu.</p><p><b>Sebuah kunci kecil.</b> Sepertinya cocok untuk pintu ini.</p><button id="takeKey">Ambil kunci</button> <button data-close>Tutup</button>`);
+   $('#takeKey').onclick=()=>{foundMat=true;log('Petunjuk ditemukan: kunci kecil di bawah keset.');sound('clue');close();renderHotspots();show(`<h2>Petunjuk ditemukan</h2><p>Kunci kecil masuk ke saku. Kamu bisa mencoba pintu sekarang.</p><button data-close>Lanjut</button>`)}
+  }else if(what==='plant'){
+   show(`<div class="muted">OBJEK · POT BUNGA</div><h2>Pot bunga</h2><p>Tanahnya tampak baru diaduk. Di sela tanah ada potongan kertas yang dilipat.</p><p>“Kalau aku tidak ada, cari tempat yang selalu Ayah larang untuk dibuka.”</p><button id="takeNote">Simpan petunjuk</button> <button data-close>Tutup</button>`);
+   $('#takeNote').onclick=()=>{foundPlant=true;log('Petunjuk ditemukan: pesan tersembunyi di pot bunga.');sound('clue');close();renderHotspots()}
+  }else if(what==='door'){
+   if(!foundMat){show(`<h2>Pintu terkunci</h2><p>Lubang kuncinya kecil. Kamu perlu menemukan kunci di sekitar pintu.</p><button data-close>Kembali</button>`)}
+   else{show(`<h2>Pintu terbuka</h2><p>Kunci itu pas. Di balik pintu, ruangan gelap menyimpan sesuatu yang belum kamu pahami.</p><p><i>Demo berakhir di sini. Bab berikutnya dapat ditambahkan.</i></p><button id="endDoor">Masuk</button>`);$('#endDoor').onclick=()=>{doorUnlocked=true;close();log('Pintu terbuka. Bab selanjutnya menunggumu.');sound('door');show(`<h2>Bab 01 selesai</h2><p>Kamu menemukan jalan masuk. Tetapi petunjuk tentang Naya baru saja dimulai.</p><button data-close>Tutup</button>`)}}
+  }
+ }
+ function phone(){
+  phonePage='home';
+  show(`<div class="phone"><div class="phonehead">09:41 · PONSEL MILIKMU</div><h2 style="text-align:center">Perangkat</h2><div class="appgrid"><button class="app" id="photos"><b>▧</b>Foto</button><button class="app" id="notes"><b>▤</b>Catatan</button><button class="app" id="messages"><b>✉</b>Pesan</button></div><p style="font:12px Arial;color:#9da9aa;text-align:center;margin-top:28px">Ada beberapa hal yang mungkin terlewat sebelum Naya menghilang.</p></div><p><button data-close>Tutup ponsel</button></p>`);
+  $('#photos').onclick=()=>{sound();show(`<div class="muted">GALERI · 3 HARI LALU</div><h2>Foto terakhir</h2><div style="height:190px;background:linear-gradient(145deg,#293c43,#111a20);display:grid;place-items:center;font-size:60px">🏫</div><p>Foto gedung sekolah. Di sudut gambar terlihat papan proyek bertuliskan <b>“Renovasi Aula Lama”</b>.</p><button id="backPhone">← Kembali</button>`);$('#backPhone').onclick=phone};
+  $('#notes').onclick=()=>{sound();show(`<div class="muted">CATATAN · TERSIMPAN</div><h2>Draft catatan</h2><div class="note">Jangan bilang Kakak dulu.\n\nAku menemukan pintu kecil di belakang aula lama. Katanya ruangan itu sudah ditutup sejak renovasi.\n\nKuncinya mungkin masih di rumah…</div><button id="backPhone">← Kembali</button>`);$('#backPhone').onclick=phone};
+  $('#messages').onclick=()=>{sound();show(`<div class="muted">PESAN TERAKHIR</div><h2>Naya</h2><p style="background:#263b35;padding:12px;border-radius:10px">Kak, kalau nanti aku susah dihubungi, jangan cari aku sendirian ya.</p><p style="background:#27323a;padding:12px;border-radius:10px">Kamu kenapa? Ada masalah di sekolah?</p><p style="background:#263b35;padding:12px;border-radius:10px">Aku cuma… menemukan sesuatu.</p><button id="backPhone">← Kembali</button>`);$('#backPhone').onclick=phone}
+ }
+ $('#phoneBtn').onclick=phone;
+ $('#journalBtn').onclick=()=>show(`<div class="muted">JURNAL INVESTIGASI</div><h2>Kasus Naya</h2><p>Adik perempuanmu, Naya, siswi SMA, tidak pulang selama tiga hari. Polisi belum menemukan petunjuk yang jelas.</p><p>Kamu seorang arsitek. Kamu terbiasa membaca ruang, memperhatikan detail bangunan, dan melihat hal yang luput dari orang lain.</p><ul><li>${foundMat?'✓':'○'} Kunci kecil di bawah keset</li><li>${foundPlant?'✓':'○'} Pesan dari pot bunga</li></ul><p>Tujuan: cari tahu ke mana Naya pergi dan apa yang ia temukan.</p><button data-close>Tutup jurnal</button>`);
+ $('#inspectBtn').onclick=()=>{sound();if(direction===0)show(`<h2>Amati ruangan</h2><p>Di depanmu ada pintu, keset, dan pot bunga. Cari objek yang tampak tidak pada tempatnya.</p><p>Gunakan tombol <b>KIRI / DEPAN / KANAN</b> atau geser layar untuk melihat sekeliling.</p><button data-close>Mengerti</button>`);else show(`<h2>Sisi ruangan</h2><p>Sudut ini gelap dan belum ada objek yang bisa diperiksa. Coba lihat ke arah depan.</p><button data-close>Kembali</button>`)};
+ document.querySelectorAll('#look button').forEach(b=>b.onclick=()=>setDirection(+b.dataset.dir));
+ let sx=0,sy=0;$('#scene').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});
+ $('#scene').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))setDirection(direction+(dx<0?1:-1))},{passive:true});
+ $('#scene').addEventListener('mousedown',e=>{sx=e.clientX;sy=e.clientY});
+ $('#scene').addEventListener('mouseup',e=>{let dx=e.clientX-sx;if(Math.abs(dx)>45)setDirection(direction+(dx<0?1:-1))});
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ renderHotspots();
+})();
+</script>
+</body>
+</html>
